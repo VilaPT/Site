@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { supabase as A } from './js/supabase.js';
 import { getSession } from './js/auth.js';
 import { requestProfessionalMode } from './js/professionals.js?v=11';
@@ -224,7 +225,7 @@ async function loadProfile() {
   $('accountPostalCode').value = profile.postal_code || '';
   $('accountAddressCity').value = profile.address_city || '';
   $('accountEmail').textContent = session.user.email || '';
-  $('accountType').textContent = profile.account_type === 'both' ? 'Cliente + profissional' : profile.account_type === 'professional' ? 'Profissional' : 'Cliente';
+  $('accountType').textContent = t(profile.account_type === 'both' ? 'Cliente + profissional' : profile.account_type === 'professional' ? 'Profissional' : 'Cliente');
   renderAlertPreferences();
 }
 
@@ -321,7 +322,7 @@ async function loadRequests() {
     professionalIds.length ? A.from('professional_profiles').select('user_id,public_name').in('user_id', professionalIds) : Promise.resolve({ data:[] }),
     requestIds.length ? A.from('service_appointments').select('request_id,starts_at,ends_at,notes,status').in('request_id', requestIds) : Promise.resolve({ data:[] }),
   ]);
-  const skills = new Map((skillResult.data || []).map((item) => [item.id, item.name]));
+  const skills = new Map((skillResult.data || []).map((item) => [item.id, t(item.name)]));
   const professionals = new Map((professionalResult.data || []).map((item) => [item.user_id, item.public_name]));
   const appointments = appointmentMap(appointmentResult.data || []);
 
@@ -386,7 +387,7 @@ async function loadProfessional() {
   const reviews = reviewsResult.data || [];
   const skillIds = [...new Set([...(linksResult.data || []).map((item) => item.skill_id), ...incoming.map((row) => row.skill_id).filter(Boolean)])];
   const skillResult = skillIds.length ? await A.from('skills').select('id,name').in('id', skillIds) : { data:[] };
-  const skills = new Map((skillResult.data || []).map((item) => [item.id, item.name]));
+  const skills = new Map((skillResult.data || []).map((item) => [item.id, t(item.name)]));
   const professionalSkills = (linksResult.data || []).map((item) => skills.get(item.skill_id)).filter(Boolean);
   const active = incoming.filter((row) => row.status !== 'completed');
   const completed = incoming.filter((row) => row.status === 'completed');

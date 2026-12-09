@@ -1,3 +1,4 @@
+import { t } from '../i18n.js';
 import { supabase as S } from './supabase.js';
 import { getSession, requireAuth } from './auth.js';
 import {
@@ -22,11 +23,11 @@ function setMessage(text = '', type = '') {
   const element = $('proMsg');
   if (!element) return;
   element.className = `msg${type ? ` ${type}` : ''}`;
-  element.textContent = text;
+  element.textContent = t(text);
 }
 
 function setBusinessStatus(text = '') {
-  if ($('copBusinessStatus')) $('copBusinessStatus').textContent = text;
+  if ($('copBusinessStatus')) $('copBusinessStatus').textContent = t(text);
 }
 
 export function requestProfessionalMode() {
@@ -204,7 +205,7 @@ export function initProfessionals({ skills = [], onMembershipChange = () => {} }
   membershipChanged = onMembershipChange;
 
   $('pskills').innerHTML = skills.map((skill) => (
-    `<option value="${skill.id}">${escapeHtml(skill.name)}</option>`
+    `<option value="${skill.id}">${escapeHtml(t(skill.name))}</option>`
   )).join('');
 
   $('proCta')?.addEventListener('click', requestProfessionalMode);

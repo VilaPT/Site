@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 /* Build 26, atualizado no Build 38: mensagens apenas entre utilizadores e contador persistente vindo do backend. */
 import { supabase as S } from './js/supabase.js';
 import { getSession } from './js/auth.js';
@@ -21,8 +22,8 @@ function injectMessagesNav() {
   const button = document.createElement('button');
   button.id = 'navMessages';
   button.type = 'button';
-  button.setAttribute('aria-label', 'Mensagens');
-  button.innerHTML = '<span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11H9l-5 3v-14Z"/><path d="M8 10h8M8 13h5"/></svg></span><span>Mensagens</span>';
+  button.setAttribute('aria-label', t('Mensagens'));
+  button.innerHTML = `<span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11H9l-5 3v-14Z"/><path d="M8 10h8M8 13h5"/></svg></span><span>${t('Mensagens')}</span>`;
   nav.insertBefore(button, $('navAccount') || null);
 }
 
@@ -37,9 +38,9 @@ function prepareDirectMessagesPanel() {
   if (panel.dataset.copMessages26 === '1') return;
   panel.dataset.copMessages26 = '1';
   const heading = panel.querySelector(':scope > h3');
-  if (heading) heading.textContent = 'Mensagens';
+  if (heading) heading.textContent = t('Mensagens');
   const note = panel.querySelector(':scope > .account-privacy-note');
-  if (note) note.textContent = 'Aqui encontras apenas mensagens entre utilizadores. Os pedidos e as conversas associadas a serviços continuam nas respetivas áreas de Pedidos e Profissional.';
+  if (note) note.textContent = t('Aqui encontras apenas mensagens entre utilizadores. Os pedidos e as conversas associadas a serviços continuam nas respetivas áreas de Pedidos e Profissional.');
 }
 
 function badgeElement(create = true) {
@@ -49,7 +50,7 @@ function badgeElement(create = true) {
   if (!badge && create) {
     badge = document.createElement('span');
     badge.className = 'notification-badge cop-messages-badge';
-    badge.setAttribute('aria-label', 'Mensagens não lidas');
+    badge.setAttribute('aria-label', t('Mensagens não lidas'));
     (nav.querySelector('.nav-icon') || nav).appendChild(badge);
   }
   return badge;

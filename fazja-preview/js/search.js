@@ -1,3 +1,4 @@
+import { t, getLanguage } from '../i18n.js';
 import { supabase as S } from './supabase.js';
 import { escapeHtml, getOrCreateSessionId, normalizeText } from './utils.js';
 import { formatDistance, resolvePortugalLocation } from './location.js?v=11';
@@ -45,14 +46,14 @@ const keywords = [
 const icon = (name) => icons[normalizeText(name)] || '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/></svg>';
 
 function price(p) {
-  if (p.price_unit === 'quote' || p.base_price == null) return 'Sob orçamento';
-  const value = Number(p.base_price).toLocaleString('pt-PT', { style:'currency', currency:'EUR' });
-  return p.price_unit === 'hour' ? `${value}/h` : p.price_unit === 'visit' ? `${value} deslocação` : `Desde ${value}`;
+  if (p.price_unit === 'quote' || p.base_price == null) return t('Sob orçamento');
+  const value = Number(p.base_price).toLocaleString(getLanguage(), { style:'currency', currency:'EUR' });
+  return p.price_unit === 'hour' ? `${value}/h` : p.price_unit === 'visit' ? `${value} ${t('deslocação')}` : `${t('Desde')} ${value}`;
 }
 
 function rating(p) {
   const count = Number(p.rating_count || 0);
-  return count ? `★ ${Number(p.rating_average || 0).toFixed(1)} (${count})` : 'Sem avaliações';
+  return count ? `★ ${Number(p.rating_average || 0).toFixed(1)} (${count})` : t('Sem avaliações');
 }
 
 function stars(value) {
@@ -62,14 +63,16 @@ function stars(value) {
 
 export function resolveSkill(text) {
   const normalized = normalizeText(text);
+  const exact = skills.find((s) => normalized === normalizeText(s.name) || normalized === normalizeText(t(s.name)));
+  if (exact) return exact;
   for (const [slug, terms] of keywords) {
     if (terms.some((term) => normalized.includes(normalizeText(term)))) return skills.find((s) => s.slug === slug) || null;
   }
-  return skills.find((s) => normalized.includes(normalizeText(s.name))) || selectedSkill || null;
+  return skills.find((s) => normalized.includes(normalizeText(s.name)) || normalized.includes(normalizeText(t(s.name)))) || selectedSkill || null;
 }
 
 function renderCategories() {
-  $('categoryGrid').innerHTML = categories.map((c) => `<button class="category-card" data-cat="${c.id}"><span class="cat-icon">${icon(c.name)}</span><span class="cat-name">${escapeHtml(c.name)}</span><span class="cat-arrow">↗</span></button>`).join('');
+  $('categoryGrid').innerHTML = categories.map((c) => `<button class="category-card" data-cat="${c.id}"><span class="cat-icon">${icon(c.name)}</span><span class="cat-name">${escapeHtml(t(c.name))}</span><span class="cat-arrow">↗</span></button>`).join('');
   document.querySelectorAll('[data-cat]').forEach((button) => { button.onclick = () => selectCategory(Number(button.dataset.cat)); });
 }
 
@@ -78,8 +81,8 @@ function selectCategory(id) {
   document.querySelectorAll('[data-cat]').forEach((button) => button.classList.toggle('active', Number(button.dataset.cat) === id));
   const category = categories.find((item) => item.id === id);
   const categorySkills = skills.filter((item) => item.category_id === id);
-  $('servicesTitle').textContent = category?.name || 'Serviços';
-  $('serviceChips').innerHTML = categorySkills.map((s) => `<button class="service-chip" data-skill="${s.id}">${escapeHtml(s.name)}</button>`).join('');
+  $('servicesTitle').textContent = t(category?.name || 'Serviços');
+  $('serviceChips').innerHTML = categorySkills.map((s) => `<button class="service-chip" data-skill="${s.id}">${escapeHtml(t(s.name))}</button>`).join('');
   $('servicesPanel').classList.remove('hidden');
   document.querySelectorAll('[data-skill]').forEach((button) => { button.onclick = () => pickSkill(Number(button.dataset.skill)); });
   $('servicesPanel').scrollIntoView({ behavior:'smooth', block:'nearest' });
@@ -89,7 +92,7 @@ function pickSkill(id) {
   selectedSkill = skills.find((item) => item.id === id) || null;
   document.querySelectorAll('[data-skill]').forEach((button) => button.classList.toggle('active', Number(button.dataset.skill) === id));
   if (selectedSkill) {
-    $('problem').value = selectedSkill.name;
+    $('problem').value = t(selectedSkill.name);
     $('problem').focus();
   }
 }
@@ -133,17 +136,17 @@ async function searchProfessionals() {
 }
 
 function professionalZone(p) {
-  return p.parish && p.municipality ? `${p.parish}, ${p.municipality}` : p.city || p.municipality || 'Zona por indicar';
+  return p.parish && p.municipality ? `${p.parish}, ${p.municipality}` : p.city || p.municipality || t('Zona por indicar');
 }
 
 async function openPublicProfessionalProfile(p) {
   if (!p) return;
-  $('publicProName').textContent = p.public_name || 'Profissional Chama O Pro';
-  $('publicProHeadline').textContent = p.headline || selectedSkill?.name || 'Profissional';
-  $('publicProMeta').textContent = `${professionalZone(p)}${formatDistance(p.distance_km) ? ` · ${formatDistance(p.distance_km)} de ti` : ''}`;
-  $('publicProBio').textContent = p.bio || 'Este profissional ainda não adicionou uma apresentação.';
+  $('publicProName').textContent = p.public_name || t('Profissional Chama O Pro');
+  $('publicProHeadline').textContent = p.headline || t(selectedSkill?.name || 'Profissional');
+  $('publicProMeta').textContent = `${professionalZone(p)}${formatDistance(p.distance_km) ? ` · ${formatDistance(p.distance_km)} ${t('de ti')}` : ''}`;
+  $('publicProBio').textContent = p.bio || t('Este profissional ainda não adicionou uma apresentação.');
   $('publicProRating').textContent = rating(p);
-  $('publicProReviews').innerHTML = '<div class="profile-review-empty">A carregar avaliações…</div>';
+  $('publicProReviews').innerHTML = `<div class="profile-review-empty">${escapeHtml(t('A carregar avaliações…'))}</div>`;
   $('publicProRequest').onclick = () => {
     $('publicProModal')?.classList.remove('open');
     requestHandler(p);
@@ -152,16 +155,16 @@ async function openPublicProfessionalProfile(p) {
 
   const { data, error } = await S.rpc('public_professional_reviews', { p_professional_id: p.user_id, p_limit: 20 });
   if (error) {
-    $('publicProReviews').innerHTML = '<div class="profile-review-empty">Não foi possível carregar as avaliações.</div>';
+    $('publicProReviews').innerHTML = `<div class="profile-review-empty">${escapeHtml(t('Não foi possível carregar as avaliações.'))}</div>`;
     return;
   }
   const rows = data || [];
   $('publicProReviews').innerHTML = rows.length ? rows.map((review) => `
     <article class="profile-review">
-      <div class="profile-review-head"><strong>${stars(review.rating)}</strong><span>${new Date(review.created_at).toLocaleDateString('pt-PT')}</span></div>
-      <p>${review.comment ? escapeHtml(review.comment) : '<em>Sem comentário.</em>'}</p>
+      <div class="profile-review-head"><strong>${stars(review.rating)}</strong><span>${new Date(review.created_at).toLocaleDateString(getLanguage())}</span></div>
+      <p>${review.comment ? escapeHtml(review.comment) : `<em>${escapeHtml(t('Sem comentário.'))}</em>`}</p>
     </article>
-  `).join('') : '<div class="profile-review-empty">Este profissional ainda não tem avaliações.</div>';
+  `).join('') : `<div class="profile-review-empty">${escapeHtml(t('Este profissional ainda não tem avaliações.'))}</div>`;
 }
 
 function renderProfessionals(professionals) {
@@ -174,10 +177,10 @@ function renderProfessionals(professionals) {
     const zone = professionalZone(p);
     const distance = formatDistance(p.distance_km);
     return `<article class="pro-card">
-      <div class="pro-top"><div class="avatar">${escapeHtml((p.public_name || 'C').charAt(0).toUpperCase())}</div><div><h3>${escapeHtml(p.public_name || 'Profissional Chama O Pro')}</h3><div class="meta">${escapeHtml(p.headline || selectedSkill.name)} · ${escapeHtml(zone)}</div></div></div>
-      <div class="badges">${distance ? `<span class="badge distance-badge">⌖ ${escapeHtml(distance)} de ti</span>` : ''}<span class="badge ${p.is_available ? 'on' : ''}">${p.is_available ? '● Disponível agora' : 'A combinar'}</span><span class="badge rating-badge">${rating(p)}</span><span class="badge">${p.verification_status === 'verified' ? '✓ Verificado' : 'Novo na plataforma'}</span></div>
-      <p class="bio">${escapeHtml(p.bio || 'Sem apresentação ainda.')}</p>
-      <div class="pro-foot"><strong>${price(p)}</strong><div class="pro-card-actions"><button class="btn ghost view-pro" type="button" data-professional="${p.user_id}">Ver perfil</button><button class="btn primary ask" type="button" data-professional="${p.user_id}">Pedir serviço</button></div></div>
+      <div class="pro-top"><div class="avatar">${escapeHtml((p.public_name || 'C').charAt(0).toUpperCase())}</div><div><h3>${escapeHtml(p.public_name || t('Profissional Chama O Pro'))}</h3><div class="meta">${escapeHtml(p.headline || t(selectedSkill.name))} · ${escapeHtml(zone)}</div></div></div>
+      <div class="badges">${distance ? `<span class="badge distance-badge">⌖ ${escapeHtml(distance)} ${escapeHtml(t('de ti'))}</span>` : ''}<span class="badge ${p.is_available ? 'on' : ''}">${t(p.is_available ? '● Disponível agora' : 'A combinar')}</span><span class="badge rating-badge">${rating(p)}</span><span class="badge">${t(p.verification_status === 'verified' ? '✓ Verificado' : 'Novo na plataforma')}</span></div>
+      <p class="bio">${escapeHtml(p.bio || t('Sem apresentação ainda.'))}</p>
+      <div class="pro-foot"><strong>${price(p)}</strong><div class="pro-card-actions"><button class="btn ghost view-pro" type="button" data-professional="${p.user_id}">${escapeHtml(t('Ver perfil'))}</button><button class="btn primary ask" type="button" data-professional="${p.user_id}">${escapeHtml(t('Pedir serviço'))}</button></div></div>
     </article>`;
   }).join('');
 
@@ -200,14 +203,14 @@ async function handleSearch(event) {
   $('empty').classList.add('hidden');
 
   if (!selectedSkill) {
-    $('matchText').textContent = 'Escolhe uma categoria ou descreve melhor o que precisas';
+    $('matchText').textContent = t('Escolhe uma categoria ou descreve melhor o que precisas');
     $('empty').classList.remove('hidden');
     await logSearch(0);
     return;
   }
 
   if (lastCity) {
-    $('matchText').textContent = `${selectedSkill.name} · a reconhecer ${lastCity}…`;
+    $('matchText').textContent = `${t(selectedSkill.name)} · ${t('a reconhecer')} ${lastCity}…`;
     lastLocation = await resolvePortugalLocation(lastCity);
     if (lastLocation) {
       lastCity = lastLocation.label;
@@ -215,7 +218,7 @@ async function handleSearch(event) {
     }
   }
 
-  $('matchText').textContent = lastLocation ? `${selectedSkill.name} · mais perto de ${lastLocation.label}` : selectedSkill.name;
+  $('matchText').textContent = lastLocation ? `${t(selectedSkill.name)} · ${t('mais perto de')} ${lastLocation.label}` : t(selectedSkill.name);
   try {
     const professionals = await searchProfessionals();
     await logSearch(professionals.length);
@@ -234,7 +237,7 @@ export async function initSearch({ getSession = () => null, onRequest = () => {}
     S.from('service_categories').select('id,name,sort_order').order('sort_order'),
     S.from('skills').select('id,category_id,slug,name').order('name'),
   ]);
-  if (categoryResult.error || skillResult.error) throw new Error('Falha ao carregar serviços');
+  if (categoryResult.error || skillResult.error) throw new Error(t('Falha ao carregar serviços'));
   categories = categoryResult.data || [];
   skills = skillResult.data || [];
   renderCategories();

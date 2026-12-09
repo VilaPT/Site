@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 /* Build 25 — cinco áreas de navegação com Mensagens entre Profissional e Conta. */
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -14,7 +15,7 @@
   function normalizeAuthLabel() {
     if (!authBtn) return;
     const text = authBtn.textContent.trim();
-    if (text === 'Entrar') authBtn.textContent = 'Entrar / Criar conta';
+    if (text === t('Entrar') || text === 'Entrar') authBtn.textContent = t('Entrar / Criar conta');
   }
 
   function setActiveNav(id) {
@@ -47,7 +48,7 @@
     document.body.classList.add('cop-section-page');
     document.body.dataset.copSection = section;
     const heading = accountModal.querySelector(':scope > .box > h2');
-    if (heading) heading.textContent = titleBySection[section] || 'A minha conta';
+    if (heading) heading.textContent = t(titleBySection[section] || 'A minha conta');
     setActiveNav(navBySection[section] || 'navAccount');
     if (!restoringHistory) setSectionUrl(section, historyMethod);
     window.scrollTo({ top:0, behavior:'smooth' });

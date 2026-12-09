@@ -1,3 +1,4 @@
+import { t } from '../i18n.js';
 import { supabase as S } from './supabase.js';
 import { getSession } from './auth.js';
 import { deviceAlert } from './alerts.js?v=13';
@@ -44,13 +45,13 @@ function injectUi() {
     tab.className = 'account-tab';
     tab.type = 'button';
     tab.dataset.accountTab = 'messages';
-    tab.textContent = 'Mensagens';
+    tab.textContent = t('Mensagens');
     tabs.appendChild(tab);
 
     const panel = document.createElement('section');
     panel.className = 'account-panel';
     panel.dataset.accountPanel = 'messages';
-    panel.innerHTML = '<h3>Mensagens entre utilizadores</h3><p class="account-privacy-note">Entre utilizadores, a conversa só fica disponível depois de o destinatário aceitar o pedido. Antes disso, vê apenas quem enviou e a mensagem de apresentação.</p><div id="communityInbox" class="community-inbox"><div class="community-empty">A carregar…</div></div>';
+    panel.innerHTML = `<h3>${escapeHtml(t('Mensagens entre utilizadores'))}</h3><p class="account-privacy-note">${escapeHtml(t('Entre utilizadores, a conversa só fica disponível depois de o destinatário aceitar o pedido. Antes disso, vê apenas quem enviou e a mensagem de apresentação.'))}</p><div id="communityInbox" class="community-inbox"><div class="community-empty">${escapeHtml(t('A carregar…'))}</div></div>`;
     accountBox.appendChild(panel);
 
     tab.onclick = async () => {
@@ -71,8 +72,8 @@ function injectUi() {
         <div id="communityChatHead" class="community-chat-head"></div>
         <div id="communityChatMessages" class="community-chat-messages"></div>
         <form id="communityChatForm" class="community-chat-form">
-          <textarea id="communityChatText" rows="2" maxlength="2000" placeholder="Escreve uma mensagem…" required></textarea>
-          <button type="submit">Enviar</button>
+          <textarea id="communityChatText" rows="2" maxlength="2000" placeholder="${escapeAttr(t('Escreve uma mensagem…'))}" required></textarea>
+          <button type="submit">${escapeHtml(t('Enviar'))}</button>
         </form>
         <div id="communityChatStatus" class="community-contact-status"></div>
       </div></div>`);

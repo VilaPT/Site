@@ -1,3 +1,4 @@
+import { t, getLanguage } from './i18n.js';
 import { getSession, initAuth } from './js/auth.js';
 import { initSearch } from './js/search.js?v=13';
 import { initRequests, openRequest, requestService } from './js/requests.js?v=28';
@@ -28,16 +29,16 @@ function ensureFeatureStyles() {
 function toast(message) {
   const element = $('toast');
   if (!element) return;
-  element.textContent = message;
+  element.textContent = t(message);
   element.classList.add('on');
   setTimeout(() => element.classList.remove('on'), 2600);
 }
 
 function renderSessionUi() {
   const state = membershipState();
-  if ($('authBtn')) $('authBtn').textContent = session ? 'Sair' : 'Entrar';
+  if ($('authBtn')) $('authBtn').textContent = t(session ? 'Sair' : 'Entrar');
   if ($('proCta')) {
-    $('proCta').textContent = !session ? 'Quero prestar serviços' : state === 'trial' || state === 'active' ? 'Área profissional' : state === 'expired' ? 'Reativar profissional' : 'Tornar-me profissional';
+    $('proCta').textContent = t(!session ? 'Quero prestar serviços' : state === 'trial' || state === 'active' ? 'Área profissional' : state === 'expired' ? 'Reativar profissional' : 'Tornar-me profissional');
   }
 }
 
@@ -100,10 +101,15 @@ function bindLegalUi() {
     button.onclick = () => {
       const content = legal[button.dataset.legal];
       if (!content) return;
-      $('legalTitle').textContent = content.title;
+      $('legalTitle').textContent = t(content.title);
       const body = $('legalBody');
       if (content.html) body.innerHTML = content.html;
       else body.textContent = content.body || '';
+      if (getLanguage() !== 'pt-PT') {
+        const note = document.createElement('p');
+        note.textContent = t('Conteúdo original em português.');
+        body.prepend(note);
+      }
       $('legalModal')?.classList.add('open');
     };
   });
@@ -188,5 +194,5 @@ async function init() {
 
 init().catch((error) => {
   console.error(error);
-  if ($('categoryGrid')) $('categoryGrid').innerHTML = '<div class="loading-card">Não foi possível carregar os serviços. Recarrega a página.</div>';
+  if ($('categoryGrid')) $('categoryGrid').innerHTML = `<div class="loading-card">${t('Não foi possível carregar os serviços. Recarrega a página.')}</div>`;
 });

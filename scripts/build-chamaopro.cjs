@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const { styles, scripts } = require('./chamaopro-assets.json');
-const version = '20260917-2';
+const version = '20261209-1';
 let html = fs.readFileSync(path.join(root, 'fazja-preview/index.html'), 'utf8');
 html = html.replace(/<head>/i, `<head>
   <!-- Generated from ../fazja-preview/index.html by npm run build:chamaopro. -->
@@ -11,7 +11,7 @@ html = html.replace(/<head>/i, `<head>
   <link rel="canonical" href="https://vilapt.github.io/Site/chamaopro/">
   <link rel="stylesheet" href="../chamaopro/boot.css?v=${version}">
   <script src="../chamaopro/boot.js?v=${version}"></script>`);
-html = html.replace(/\?v=\d+/g, '?v=' + version);
+html = html.replace(/\?v=\d+(?:-\d+)*/g, '?v=' + version);
 html = html.replace(/<\/head>/i, [...new Set(styles)].map(src =>
   `  <link rel="stylesheet" href="./${src}?v=${version}">`).join('\n') + '\n</head>');
 html = html.replace(/<body>/i, `<body>

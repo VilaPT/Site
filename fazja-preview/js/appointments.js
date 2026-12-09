@@ -1,3 +1,4 @@
+import { t, getLanguage } from '../i18n.js';
 import { supabase as S } from './supabase.js';
 
 const $ = (id) => document.getElementById(id);
@@ -9,7 +10,7 @@ let historyEntryActive = false;
 
 export function formatAppointment(value) {
   if (!value) return '';
-  return new Date(value).toLocaleString('pt-PT', {
+  return new Date(value).toLocaleString(getLanguage(), {
     weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
   });
 }
@@ -35,7 +36,7 @@ function setMessage(text = '', type = '') {
   const el = $('appointmentMsg');
   if (!el) return;
   el.className = `msg${type ? ` ${type}` : ''}`;
-  el.textContent = text;
+  el.textContent = t(text);
 }
 
 export async function openAppointmentScheduler(requestId) {
@@ -61,7 +62,7 @@ export async function openAppointmentScheduler(requestId) {
     duration = Math.max(15, Math.round((new Date(currentAppointment.ends_at) - new Date(currentAppointment.starts_at)) / 60000));
   }
   $('appointmentDuration').value = ['30','60','90','120'].includes(String(duration)) ? String(duration) : '60';
-  $('appointmentTitle').textContent = currentAppointment?.status === 'scheduled' ? 'Alterar marcação' : 'Agendar serviço';
+  $('appointmentTitle').textContent = t(currentAppointment?.status === 'scheduled' ? 'Alterar marcação' : 'Agendar serviço');
   $('appointmentCancel').classList.toggle('hidden', currentAppointment?.status !== 'scheduled');
 
   if (!$('appointmentModal')?.classList.contains('open')) {

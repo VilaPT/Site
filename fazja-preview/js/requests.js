@@ -1,3 +1,4 @@
+import { t } from '../i18n.js';
 import { supabase as S } from './supabase.js';
 import { getSession, requireAuth } from './auth.js';
 import { getSearchContext, resolveSkill } from './search.js?v=11';
@@ -8,10 +9,10 @@ const $ = (id) => document.getElementById(id);
 let targetProfessional = null;
 function openModal(){ $('requestModal')?.classList.add('open') }
 function closeModal(){ $('requestModal')?.classList.remove('open') }
-function setMessage(text='',type=''){const e=$('reqMsg');if(!e)return;e.className=`msg${type?` ${type}`:''}`;e.textContent=text}
+function setMessage(text='',type=''){const e=$('reqMsg');if(!e)return;e.className=`msg${type?` ${type}`:''}`;e.textContent=t(text)}
 async function hasPrivateRequestData(){const s=getSession();if(!s)return false;const {data,error}=await S.from('profiles').select('phone,address_line1,postal_code,address_city').eq('id',s.user.id).maybeSingle();return !error&&Boolean(data?.phone&&data?.address_line1&&data?.postal_code&&data?.address_city)}
 export function requestService(professional=null){targetProfessional=professional?.user_id?professional:null;if(!requireAuth('request','client'))return false;openRequest();return true}
-export async function openRequest(){const c=getSearchContext(),title=$('requestModal')?.querySelector('h2');if(targetProfessional&&!await hasPrivateRequestData()){alert('Antes de pedires um serviço diretamente a um profissional, completa o telefone e a morada na tua Conta. Estes dados só serão partilhados com o profissional escolhido.');$('navAccount')?.click();return}if(title)title.textContent=targetProfessional?.public_name?`Pedir serviço a ${targetProfessional.public_name}`:'Guardar pedido';if($('reqDesc'))$('reqDesc').value=c.query||c.skill?.name||'';if($('reqCity'))$('reqCity').value=c.location?.label||c.city||'';setMessage(targetProfessional?.public_name?`O pedido abre uma conversa privada com ${targetProfessional.public_name}. O teu telefone e morada ficam visíveis apenas para este profissional.`:'',targetProfessional?'ok':'');openModal()}
+export async function openRequest(){const c=getSearchContext(),title=$('requestModal')?.querySelector('h2');if(targetProfessional&&!await hasPrivateRequestData()){alert('Antes de pedires um serviço diretamente a um profissional, completa o telefone e a morada na tua Conta. Estes dados só serão partilhados com o profissional escolhido.');$('navAccount')?.click();return}if(title)title.textContent=targetProfessional?.public_name?`${t("Pedir serviço a")} ${targetProfessional.public_name}`:t("Guardar pedido");if($('reqDesc'))$('reqDesc').value=c.query||c.skill?.name||'';if($('reqCity'))$('reqCity').value=c.location?.label||c.city||'';setMessage(targetProfessional?.public_name?`O pedido abre uma conversa privada com ${targetProfessional.public_name}. O teu telefone e morada ficam visíveis apenas para este profissional.`:'',targetProfessional?'ok':'');openModal()}
 
 async function submitRequest(e){
   e.preventDefault();
@@ -63,7 +64,7 @@ async function submitRequest(e){
   }
   if(error){const m=String(error.message||'');setMessage(m.includes('complete phone and address')?'Completa primeiro o telefone e a morada na tua Conta.':m.includes('professional unavailable')?'Este profissional já não está disponível para receber pedidos.':'Não foi possível enviar o pedido.','err');return}
   const name=targetProfessional?.public_name;
-  setMessage(name?`Pedido enviado a ${name} ✓ A conversa vai abrir.`:`Pedido guardado ✓ Localização: ${location.label}`,'ok');
+  setMessage(name?`${t("Pedido enviado a")} ${name} ✓ ${t("A conversa vai abrir.")}`:`${t("Pedido guardado")} ✓ ${t("Localização")}: ${location.label}`,'ok');
   if(targetProfessional&&requestId){targetProfessional=null;setTimeout(async()=>{closeModal();await openServiceChat(requestId)},500);return}
   targetProfessional=null;setTimeout(closeModal,800);
 }

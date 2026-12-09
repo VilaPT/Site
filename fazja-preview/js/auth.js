@@ -1,3 +1,4 @@
+import { t } from '../i18n.js';
 import { PUBLIC_APP_URL } from './config.js';
 import { supabase } from './supabase.js';
 
@@ -25,7 +26,7 @@ function setMessage(text = '', type = '') {
   const element = $('authMsg');
   if (!element) return;
   element.className = `msg${type ? ` ${type}` : ''}`;
-  element.textContent = text;
+  element.textContent = t(text);
 }
 
 function friendlyAuthMessage(error) {
@@ -41,6 +42,7 @@ function friendlyAuthMessage(error) {
   if (normalized.includes('email not confirmed')) {
     return 'Confirma primeiro o teu email através da mensagem que recebeste.';
   }
+  if (normalized.includes('failed to fetch') || normalized.includes('networkerror')) return 'Sem ligação ao servidor. Verifica a internet e tenta novamente.';
   return text || 'Não foi possível concluir a autenticação.';
 }
 
@@ -62,8 +64,8 @@ export function setAuthMode(nextMode) {
     element.classList.toggle('hidden', mode !== 'signup');
   });
 
-  if ($('authTitle')) $('authTitle').textContent = mode === 'signup' ? 'Criar conta' : 'Entrar';
-  if ($('authSubmit')) $('authSubmit').textContent = mode === 'signup' ? 'Criar conta' : 'Entrar';
+  if ($('authTitle')) $('authTitle').textContent = t(mode === 'signup' ? 'Criar conta' : 'Entrar');
+  if ($('authSubmit')) $('authSubmit').textContent = t(mode === 'signup' ? 'Criar conta' : 'Entrar');
   setMessage();
 }
 
@@ -133,7 +135,7 @@ async function submitAuth(event) {
       }
 
       closeModal();
-      callbacks.onToast?.('Bem-vindo ao Chama O Pro');
+      callbacks.onToast?.(t('Bem-vindo ao Chama O Pro'));
       return;
     }
 
@@ -144,7 +146,7 @@ async function submitAuth(event) {
     }
 
     closeModal();
-    callbacks.onToast?.('Bem-vindo ao Chama O Pro');
+    callbacks.onToast?.(t('Bem-vindo ao Chama O Pro'));
   } finally {
     setSubmitting(false);
   }
@@ -153,7 +155,7 @@ async function submitAuth(event) {
 async function handleAuthButton() {
   if (session) {
     await supabase.auth.signOut();
-    callbacks.onToast?.('Sessão terminada');
+    callbacks.onToast?.(t('Sessão terminada'));
     return;
   }
 
